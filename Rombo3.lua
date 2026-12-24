@@ -1,24 +1,21 @@
 --[[
-    Soufian Cheat Panel v4
+    Soufian Cheat Panel v5 (FIXED)
     Opiumware Executor - Lua
-    Tabs: Main | Combat | Visuals | Movement | Misc
+    Tabs: Main | Combat | Visuals | Move | Misc
     Toggle GUI: RightControl
 --]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
 local Camera = workspace.CurrentCamera
 local LocalPlayer = Players.LocalPlayer
 
--- CoreGui أولاً باش ESP يبان فوق كلشي
 local CoreGui = game:GetService("CoreGui")
 local GuiParent = CoreGui or LocalPlayer:WaitForChild("PlayerGui")
 
 -- ===== CONFIG =====
 local Config = {
-    -- Visuals
     ESP = false,
     ESPBox = true,
     ESPHealth = true,
@@ -28,25 +25,26 @@ local Config = {
     ESPArrow = true,
     ESPColor = Color3.fromRGB(255, 60, 60),
     ESPTeamCheck = true,
+
     Chams = false,
     ChamsFill = Color3.fromRGB(255, 0, 0),
     ChamsOutline = Color3.fromRGB(255, 255, 255),
 
-    -- Combat
     Aimbot = false,
     AimbotSmooth = 0.15,
     AimbotFOV = 150,
     AimbotPart = "Head",
     AimbotTeamCheck = true,
     ShowFOV = false,
+
     SilentAim = false,
     SilentAimFOV = 200,
     SilentAimPart = "Head",
     SilentAimTeamCheck = true,
+
     RapidFire = false,
     NoReload = false,
 
-    -- Movement
     Speed = false,
     SpeedValue = 60,
     Fly = false,
@@ -54,7 +52,6 @@ local Config = {
     InfJump = false,
     Noclip = false,
 
-    -- Misc
     AntiAFK = false,
 }
 
@@ -73,7 +70,7 @@ local function worldToScreen(pos)
     return Vector2.new(sp.X, sp.Y), onScreen, sp.Z
 end
 
--- ===== ESP (مصلح بالكامل) =====
+-- ===== ESP =====
 local ESPObjects = {}
 
 local function createESP(plr)
@@ -338,8 +335,7 @@ local function updateSilentAimTarget()
     SilentAimTarget = getClosestTarget(Config.SilentAimPart, Config.SilentAimFOV, Config.SilentAimTeamCheck)
 end
 
--- Hook آمن على __namecall
-if getrawmetatable and getrawmetatable(game) then
+pcall(function()
     local mt = getrawmetatable(game)
     local oldNamecall = mt.__namecall
     setreadonly(mt, false)
@@ -357,30 +353,21 @@ if getrawmetatable and getrawmetatable(game) then
         return oldNamecall(self, ...)
     end)
     setreadonly(mt, true)
-end
+end)
 
--- ===== NO RELOAD + RAPID FIRE =====
--- نراقبو الـ Tool اللي فاليد ونبدلو الخصائص
+-- ===== WEAPON HACKS =====
 local function updateWeaponHacks()
     local char = LocalPlayer.Character
     if not char then return end
     for _, tool in ipairs(char:GetChildren()) do
         if tool:IsA("Tool") then
-            local gun = tool:FindFirstChildWhichIsA("Configuration", true)
-                or tool:FindFirstChildWhichIsA("ModuleScript", true)
-                or tool
-            -- No Reload: نعبيو الـ Ammo
             if Config.NoReload then
-                local stats = tool:FindFirstChild("Stats") or tool:FindFirstChild("Ammo") or tool:FindFirstChild("Config")
-                if stats then
-                    for _, v in ipairs(stats:GetDescendants()) do
-                        if v:IsA("Value") and v.Name:lower():find("ammo") then
-                            pcall(function() v.Value = 9999 end)
-                        end
+                for _, v in ipairs(tool:GetDescendants()) do
+                    if v:IsA("Value") and v.Name:lower():find("ammo") then
+                        pcall(function() v.Value = 9999 end)
                     end
                 end
             end
-            -- Rapid Fire: نقللو الـ FireRate
             if Config.RapidFire then
                 for _, v in ipairs(tool:GetDescendants()) do
                     if v:IsA("NumberValue") and (v.Name:lower():find("fire") or v.Name:lower():find("rate") or v.Name:lower():find("cooldown")) then
@@ -479,10 +466,9 @@ ScreenGui.DisplayOrder = 999
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = GuiParent
 
--- ===== HEADER متحرك مع لون Rainbow =====
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "Main"
-MainFrame.Size = UDim2.new(0, 320, 0, 520)
+MainFrame.Size = UDim2.new(0, 330, 0, 460)
 MainFrame.Position = UDim2.new(0, 20, 0, 60)
 MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
 MainFrame.BackgroundTransparency = 0.05
@@ -503,7 +489,6 @@ MainStroke.Parent = MainFrame
 
 -- Header
 local Header = Instance.new("Frame")
-Header.Name = "Header"
 Header.Size = UDim2.new(1, 0, 0, 42)
 Header.BackgroundColor3 = Color3.fromRGB(25, 25, 38)
 Header.BorderSizePixel = 0
@@ -515,8 +500,7 @@ HeaderCorner.CornerRadius = UDim.new(0, 10)
 HeaderCorner.Parent = Header
 
 local HeaderTitle = Instance.new("TextLabel")
-HeaderTitle.Name = "Title"
-HeaderTitle.Size = UDim2.new(1, -40, 1, 0)
+HeaderTitle.Size = UDim2.new(1, -50, 1, 0)
 HeaderTitle.Position = UDim2.new(0, 12, 0, 0)
 HeaderTitle.BackgroundTransparency = 1
 HeaderTitle.Text = "Soufian Cheat Panel"
@@ -527,20 +511,6 @@ HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
 HeaderTitle.ZIndex = 22
 HeaderTitle.Parent = Header
 
-local HeaderGlow = Instance.new("TextLabel")
-HeaderGlow.Size = UDim2.new(1, -40, 1, 0)
-HeaderGlow.Position = UDim2.new(0, 12, 0, 0)
-HeaderGlow.BackgroundTransparency = 1
-HeaderGlow.Text = "Soufian Cheat Panel"
-HeaderGlow.TextColor3 = Color3.fromRGB(255, 255, 255)
-HeaderGlow.TextTransparency = 0.85
-HeaderGlow.Font = Enum.Font.GothamBold
-HeaderGlow.TextSize = 17
-HeaderGlow.TextXAlignment = Enum.TextXAlignment.Left
-HeaderGlow.ZIndex = 22
-HeaderGlow.Parent = Header
-
--- Close / Minimize button
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 26, 0, 26)
 CloseBtn.Position = UDim2.new(1, -32, 0, 8)
@@ -561,18 +531,15 @@ CloseBtn.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
 end)
 
--- Rainbow + حركة العنوان
+-- لون Rainbow خفيف بلا حركة (باش ما يستهلكش resources)
 task.spawn(function()
     local hue = 0
     while ScreenGui.Parent do
-        hue = (hue + 0.005) % 1
+        hue = (hue + 0.004) % 1
         local color = Color3.fromHSV(hue, 0.85, 1)
         HeaderTitle.TextColor3 = color
-        HeaderGlow.TextColor3 = color
         MainStroke.Color = color
-        HeaderTitle.Position = UDim2.new(0, 12 + math.sin(tick() * 2) * 2, 0, 0)
-        HeaderGlow.Position = HeaderTitle.Position
-        task.wait(0.03)
+        task.wait(0.05)
     end
 end)
 
@@ -663,9 +630,7 @@ local VisualsTab = createTab("Visuals")
 local MoveTab = createTab("Move")
 local MiscTab = createTab("Misc")
 
--- اختيار Main افتراضياً
-TabBar:GetChildren()[1].MouseButton1Click:Fire()
--- بديل: نضبط يدوياً
+-- تفعيل Main يدوياً (بدون Fire)
 for _, child in ipairs(TabBar:GetChildren()) do
     if child:IsA("TextButton") and child.Text == "Main" then
         child.BackgroundColor3 = Color3.fromRGB(80, 50, 180)
@@ -676,7 +641,7 @@ for name, page in pairs(Pages) do
     page.Visible = (name == "Main")
 end
 
--- ===== Toggle / Input builders =====
+-- ===== BUILDERS =====
 local function addToggle(parent, text, getter, setter)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 32)
@@ -778,4 +743,38 @@ addToggle(VisualsTab, "ESP Box", function() return Config.ESPBox end, function(v
 addToggle(VisualsTab, "ESP Health", function() return Config.ESPHealth end, function(v) Config.ESPHealth = v end)
 addToggle(VisualsTab, "ESP Name", function() return Config.ESPName end, function(v) Config.ESPName = v end)
 addToggle(VisualsTab, "ESP Distance", function() return Config.ESPDistance end, function(v) Config.ESPDistance = v end)
-addToggle(VisualsTab, "ESP Tracer", function() return Config.ESPTracer end, function(v) Config.
+addToggle(VisualsTab, "ESP Tracer", function() return Config.ESPTracer end, function(v) Config.ESPTracer = v end)
+addToggle(VisualsTab, "ESP Arrow", function() return Config.ESPArrow end, function(v) Config.ESPArrow = v end)
+addToggle(VisualsTab, "Chams", function() return Config.Chams end, function(v) Config.Chams = v end)
+
+-- ===== MOVE TAB =====
+addToggle(MoveTab, "Speed Hack", function() return Config.Speed end, function(v) Config.Speed = v end)
+addToggle(MoveTab, "Fly", function() return Config.Fly end, function(v) Config.Fly = v end)
+addToggle(MoveTab, "Infinite Jump", function() return Config.InfJump end, function(v) Config.InfJump = v end)
+addToggle(MoveTab, "Noclip", function() return Config.Noclip end, function(v) Config.Noclip = v end)
+addInput(MoveTab, "Speed Value", Config.SpeedValue, function(n) Config.SpeedValue = math.clamp(n, 16, 300) end)
+addInput(MoveTab, "Fly Speed", Config.FlySpeed, function(n) Config.FlySpeed = math.clamp(n, 10, 300) end)
+
+-- ===== MISC TAB =====
+addToggle(MiscTab, "Anti AFK", function() return Config.AntiAFK end, function(v) Config.AntiAFK = v end)
+
+-- ===== MAIN LOOP =====
+RunService.RenderStepped:Connect(function()
+    updateESP()
+    updateChams()
+    runAimbot()
+    updateSilentAimTarget()
+    applyMovement()
+    updateWeaponHacks()
+end)
+
+-- ===== TOGGLE KEY =====
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+-- ===== CLEANUP =====
+Players.PlayerRemoving
